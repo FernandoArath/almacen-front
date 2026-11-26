@@ -1,0 +1,33 @@
+<div class="layout" [class.sidebar-closed]="cerrado()" [class.sidebar-open]="abierto()">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/ventas" aria-label="Inicio"><app-icon name="user" /></a>
+
+    <nav class="nav" aria-label="Principal">
+      @for (o of opciones; track o.ruta) {
+        <a [routerLink]="o.ruta" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <app-icon [name]="o.icono" /><span>{{ o.texto }}</span>
+        </a>
+      }
+    </nav>
+
+    <nav class="nav sidebar-bottom" aria-label="Secundario">
+      <a routerLink="/ayuda"><app-icon name="help" /><span>Ayuda</span></a>
+      <a href="#" (click)="perfil($event)"><app-icon name="user" /><span>Perfil</span></a>
+    </nav>
+  </aside>
+
+  <div class="scrim" (click)="abierto.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" type="button" aria-label="Mostrar u ocultar menú" (click)="alternarMenu()">
+        <app-icon name="menu" />
+      </button>
+      <h1>{{ titulo() }}</h1>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

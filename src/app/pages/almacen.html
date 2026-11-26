@@ -1,0 +1,172 @@
+<div class="toolbar">
+  <div class="search">
+    <span class="lead"><app-icon name="search" /></span>
+    <input #q class="input" type="search" placeholder="Buscar producto del almacén"
+           aria-label="Buscar producto del almacén" (input)="busqueda.set(q.value)">
+  </div>
+  <button class="btn btn-primary" type="button" (click)="abrirNuevo()"><app-icon name="plus" /> Agregar nuevo producto</button>
+</div>
+
+<div class="table-card">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th class="right">Acción</th></tr>
+      </thead>
+      <tbody>
+        @for (p of productos(); track p.id) {
+          <tr>
+            <td><div class="cell-prod"><span class="mini-thumb"><app-icon name="box" /></span>{{ p.nombre }}</div></td>
+            <td class="mono">{{ p.precio | currency }}</td>
+            <td class="mono">{{ p.stock }}</td>
+            <td><span class="badge" [class]="'badge ' + estado(p).clase">{{ estado(p).texto }}</span></td>
+            <td class="right">
+              <button class="btn btn-outline btn-sm" type="button" (click)="abrirStock(p)"><app-icon name="plus" /> Agregar stock</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="cell-empty">No se encontraron productos.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span>Mostrando {{ productos().length ? '1–' + productos().length : '0' }} de {{ totalProductos() }} productos</span>
+  </div>
+</div>
+
+<!-- Modal: agregar nuevo producto -->
+<div class="modal-backdrop" [class.open]="modalProducto()" role="dialog" aria-modal="true"
+     aria-labelledby="tProducto" (click)="clicFondo($event)">
+  <form class="modal" [formGroup]="formProducto" (ngSubmit)="guardarProducto()" novalidate>
+    <div class="modal-head">
+      <div>
+        <h2 id="tProducto">Agregar nuevo producto</h2>
+        <p>Completa los datos para registrarlo en el almacén</p>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Cerrar" (click)="cerrarTodo()"><app-icon name="x" /></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-top">
+        <label class="upload" for="imagen" [class.has-img]="imagen()"
+               [style.background-image]="imagen() ? 'url(' + imagen() + ')' : null">
+          <app-icon name="camera" />
+          <strong>Subir imagen</strong>
+          <small>PNG o JPG, máx. 2 MB</small>
+        </label>
+        <input type="file" id="imagen" accept="image/png,image/jpeg" hidden (change)="alElegirImagen($event)">
+
+        <div class="col">
+          <div class="field">
+            <label class="label" for="nombre">Nombre del producto <span class="req">*</span></label>
+            <input #nombreInput class="input" id="nombre" type="text" formControlName="nombre"
+                   placeholder="Ej. Galletas de avena 200 g">
+          </div>
+          <div class="field">
+            <label class="label" for="codigo">Código de barras</label>
+            <div class="input-wrap">
+              <input class="input" id="codigo" type="text" inputmode="numeric" formControlName="codigo"
+                     placeholder="Escanea o escribe el código">
+              <span class="trail"><app-icon name="barcode" /></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label class="label" for="categoria">Categoría <span class="req">*</span></label>
+          <select class="select" id="categoria" formControlName="categoria">
+            <option value="" disabled>Selecciona una categoría</option>
+            @for (c of categorias; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="precio">Precio de venta <span class="req">*</span></label>
+          <input class="input" id="precio" type="number" min="0.01" step="0.01" formControlName="precio" placeholder="$ 0.00">
+        </div>
+        <div class="field">
+          <label class="label" for="costo">Costo de compra</label>
+          <input class="input" id="costo" type="number" min="0" step="0.01" formControlName="costo" placeholder="$ 0.00">
+        </div>
+        <div class="field">
+          <label class="label" for="stockInicial">Stock inicial <span class="req">*</span></label>
+          <input class="input" id="stockInicial" type="number" min="0" step="1" formControlName="stockInicial" placeholder="0">
+        </div>
+        <div class="field span-2">
+          <label class="label" for="minimo">Stock mínimo <span class="req">*</span></label>
+          <input class="input" id="minimo" type="number" min="0" step="1" formControlName="minimo">
+          <p class="hint">Cuando el stock llegue a esta cantidad, el producto aparecerá como “Stock bajo”.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" (click)="cerrarTodo()">Cancelar</button>
+      <button class="btn btn-primary" type="submit"><app-icon name="check" /> Guardar producto</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: agregar stock -->
+<div class="modal-backdrop" [class.open]="modalStock()" role="dialog" aria-modal="true"
+     aria-labelledby="tStock" (click)="clicFondo($event)">
+  <form class="modal sm" [formGroup]="formStock" (ngSubmit)="confirmarStock()" novalidate>
+    <div class="modal-head">
+      <div>
+        <h2 id="tStock">Agregar stock</h2>
+        <p>Registra las piezas que entran al almacén</p>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Cerrar" (click)="cerrarTodo()"><app-icon name="x" /></button>
+    </div>
+
+    <div class="modal-body">
+      @if (productoStock(); as p) {
+        <div class="prod-sum">
+          <span class="mini-thumb"><app-icon name="box" /></span>
+          <div>
+            <strong>{{ p.nombre }}</strong>
+            <span class="muted">Precio: {{ p.precio | currency }}</span>
+          </div>
+          <span class="badge" [class]="'badge ' + estado(p).clase">{{ estado(p).texto }}</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="label" for="cantidad">Cantidad a agregar <span class="req">*</span></label>
+            <input #cantidadInput class="input" id="cantidad" type="number" min="1" step="1" formControlName="cantidad">
+          </div>
+          <div class="field">
+            <label class="label" for="costoPieza">Costo por pieza</label>
+            <input class="input" id="costoPieza" type="number" min="0" step="0.01" formControlName="costoPieza" placeholder="$ 0.00">
+          </div>
+          <div class="field">
+            <label class="label" for="proveedor">Proveedor</label>
+            <select class="select" id="proveedor" formControlName="proveedor">
+              <option value="">Selecciona</option>
+              @for (pv of proveedores; track pv) {
+                <option [value]="pv">{{ pv }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="calc" aria-live="polite">
+          <div><small>Stock actual</small><b>{{ p.stock }}</b></div>
+          <span class="op">+</span>
+          <div><small>Cantidad</small><b>{{ cantidadCalc() }}</b></div>
+          <span class="op">=</span>
+          <div class="res"><small>Stock nuevo</small><b>{{ stockNuevo() }}</b></div>
+        </div>
+      }
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" type="button" (click)="cerrarTodo()">Cancelar</button>
+      <button class="btn btn-primary" type="submit">Confirmar</button>
+    </div>
+  </form>
+</div>

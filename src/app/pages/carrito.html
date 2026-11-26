@@ -1,0 +1,76 @@
+<div class="cart-layout">
+  <section class="panel" aria-labelledby="tituloCarrito">
+    <div class="panel-head">
+      <div>
+        <h2 id="tituloCarrito">Productos en el carrito</h2>
+        <p>{{ conteo() }}</p>
+      </div>
+      <a class="btn btn-outline btn-sm" routerLink="/ventas"><app-icon name="plus" /> Seguir vendiendo</a>
+    </div>
+
+    <ul class="cart-list">
+      @for (l of data.lineas(); track l.id) {
+        <li class="cart-item">
+          <div class="thumb"><app-icon name="box" /></div>
+          <div class="cart-info">
+            <strong>{{ l.nombre }}</strong>
+            <span>{{ l.precio | currency }} c/u</span>
+          </div>
+          <div class="stepper">
+            <button class="step sm" type="button" aria-label="Disminuir cantidad" (click)="data.cambiarCantidad(l.id, -1)">
+              <app-icon name="minus" />
+            </button>
+            <output>{{ l.cantidad }}</output>
+            <button class="step sm" type="button" aria-label="Aumentar cantidad"
+                    [disabled]="l.cantidad >= l.stock" (click)="data.cambiarCantidad(l.id, 1)">
+              <app-icon name="plus" />
+            </button>
+          </div>
+          <div class="line-total">{{ l.cantidad * l.precio | currency }}</div>
+          <button class="remove" type="button" [attr.aria-label]="'Quitar ' + l.nombre" (click)="data.quitarDelCarrito(l.id)">
+            <app-icon name="trash" />
+          </button>
+        </li>
+      } @empty {
+        <li class="cart-empty">Tu carrito está vacío. <a class="link" routerLink="/ventas">Ir a vender</a></li>
+      }
+    </ul>
+  </section>
+
+  <aside class="panel summary" aria-labelledby="tituloResumen">
+    <h2 id="tituloResumen">Resumen de la venta</h2>
+    <div class="sum-row"><span>Artículos</span><span>{{ data.totalArticulos() }}</span></div>
+    <div class="sum-row"><span>Subtotal</span><span>{{ data.total() | currency }}</span></div>
+    <div class="sum-row total"><span>Total</span><span>{{ data.total() | currency }}</span></div>
+
+    <p class="sum-title">Método de pago</p>
+    <div class="segmented" role="radiogroup" aria-label="Método de pago">
+      @for (m of metodos; track m) {
+        <label class="seg">
+          <input type="radio" name="pago" [value]="m" [checked]="pago() === m" (change)="pago.set(m)">
+          <span>{{ m }}</span>
+        </label>
+      }
+    </div>
+
+    @if (pago() === 'Efectivo') {
+      <div class="cash">
+        <div>
+          <label class="label" for="recibido">Efectivo recibido</label>
+          <input #r class="input" id="recibido" type="number" min="0" step="0.01" inputmode="decimal"
+                 placeholder="$ 0.00" [value]="recibido() ?? ''" (input)="alEscribirRecibido(r.value)">
+        </div>
+        <div class="change"><span>Cambio</span><span>{{ cambio() | currency }}</span></div>
+      </div>
+    }
+
+    <div class="actions">
+      <button class="btn btn-primary btn-block" type="button" [disabled]="!data.lineas().length" (click)="finalizar()">
+        <app-icon name="check" /> Finalizar venta
+      </button>
+      <button class="btn btn-danger-text btn-block" type="button" [disabled]="!data.lineas().length" (click)="vaciar()">
+        <app-icon name="trash" /> Vaciar carrito
+      </button>
+    </div>
+  </aside>
+</div>

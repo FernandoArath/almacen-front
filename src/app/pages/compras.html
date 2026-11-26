@@ -1,0 +1,40 @@
+<div class="toolbar">
+  <div class="search">
+    <span class="lead"><app-icon name="search" /></span>
+    <input #q class="input" type="search" placeholder="Buscar compra por ID, fecha o monto"
+           aria-label="Buscar compra por ID, fecha o monto" (input)="buscar(q.value)">
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>ID de compra</th><th>Fecha</th><th>Hora</th><th class="right">Monto</th></tr>
+      </thead>
+      <tbody>
+        @for (c of filas(); track c.id) {
+          <tr>
+            <td><strong>{{ c.id }}</strong></td>
+            <td>{{ c.fecha }}</td>
+            <td>{{ c.hora }}</td>
+            <td class="right mono"><strong>{{ c.monto | currency }}</strong></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="cell-empty">No se encontraron compras.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span>{{ resumen() }}</span>
+    <nav class="pager" aria-label="Paginación">
+      <button type="button" aria-label="Página anterior" [disabled]="paginaActual() === 1" (click)="ir(paginaActual() - 1)">‹</button>
+      @for (n of ventana(); track n) {
+        <button type="button" [class.active]="n === paginaActual()"
+                [attr.aria-current]="n === paginaActual() ? 'page' : null" (click)="ir(n)">{{ n }}</button>
+      }
+      <button type="button" aria-label="Página siguiente" [disabled]="paginaActual() === paginas()" (click)="ir(paginaActual() + 1)">›</button>
+    </nav>
+  </div>
+</div>

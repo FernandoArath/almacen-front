@@ -1,0 +1,57 @@
+<header class="help-header">
+  <div class="left">
+    <a class="brand" routerLink="/ventas" aria-label="Ir a Ventas"><app-icon name="user" /></a>
+    <span>Panel de gestión</span>
+  </div>
+  <div class="right">
+    <span>Centro de ayuda</span>
+    <span class="avatar" aria-label="Usuario">U</span>
+  </div>
+</header>
+
+<main class="help-wrap">
+  <nav class="crumbs" aria-label="Ruta"><a routerLink="/ventas">Inicio</a> / Ayuda</nav>
+
+  <section class="help-hero">
+    <h1>¿Cómo podemos ayudarte?</h1>
+    <p>Encuentra respuestas rápidas a las dudas más comunes del sistema.</p>
+    <div class="search">
+      <span class="lead"><app-icon name="search" /></span>
+      <input #q class="input" type="search" placeholder="Buscar una pregunta o tema..."
+             aria-label="Buscar una pregunta o tema" (input)="busqueda.set(q.value)">
+    </div>
+  </section>
+
+  <div class="help-grid">
+    <section class="panel faq" aria-labelledby="tFaq">
+      <h2 id="tFaq">Preguntas frecuentes</h2>
+      <p class="sub">Selecciona una pregunta para consultar la respuesta.</p>
+      <div>
+        @for (f of preguntas(); track f.pregunta) {
+          <details>
+            <summary>{{ f.pregunta }}</summary>
+            <p>{{ f.respuesta }}</p>
+          </details>
+        } @empty {
+          <p class="sub" style="padding: 12px 0">No encontramos preguntas con ese tema.</p>
+        }
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel side-card">
+        <h3>¿Necesitas más ayuda?</h3>
+        <p>Estamos para orientarte.</p>
+        <h3 style="font-size: 15px">Contacta al administrador</h3>
+        <p>Si no encuentras la respuesta, solicita apoyo al administrador del sistema.</p>
+        <button class="btn btn-primary btn-block" type="button" (click)="solicitar()">Solicitar ayuda</button>
+      </div>
+      <div class="panel side-card tip">
+        <h3>Consejo rápido</h3>
+        <p>Revisa que tus datos estén escritos correctamente antes de confirmar una operación.</p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="help-foot">Centro de ayuda · Diseño de referencia para el prototipo</p>
+</main>

@@ -1,0 +1,63 @@
+import { Routes } from '@angular/router';
+import { Shell } from './core/shell';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+
+  // Pantallas sin menú lateral
+  {
+    path: 'login',
+    title: 'Iniciar sesión',
+    loadComponent: () => import('./pages/login').then((m) => m.Login),
+  },
+  {
+    path: 'recuperar',
+    title: 'Recuperar contraseña',
+    loadComponent: () => import('./pages/recuperar').then((m) => m.Recuperar),
+  },
+  {
+    path: 'ayuda',
+    title: 'Centro de ayuda',
+    loadComponent: () => import('./pages/ayuda').then((m) => m.Ayuda),
+  },
+
+  // Pantallas con menú lateral (Shell). `data.titulo` es el encabezado de la barra superior.
+  {
+    path: '',
+    component: Shell,
+    children: [
+      {
+        path: 'ventas',
+        title: 'Ventas',
+        data: { titulo: 'Ventas' },
+        loadComponent: () => import('./pages/ventas').then((m) => m.Ventas),
+      },
+      {
+        path: 'carrito',
+        title: 'Carrito',
+        data: { titulo: 'Carrito' },
+        loadComponent: () => import('./pages/carrito').then((m) => m.Carrito),
+      },
+      {
+        path: 'compras',
+        title: 'Compras',
+        data: { titulo: 'Compras' },
+        loadComponent: () => import('./pages/compras').then((m) => m.Compras),
+      },
+      {
+        path: 'almacen',
+        title: 'Almacén',
+        data: { titulo: 'Almacén' },
+        loadComponent: () => import('./pages/almacen').then((m) => m.Almacen),
+      },
+      {
+        path: 'usuarios',
+        title: 'Usuarios',
+        data: { titulo: 'Usuarios' },
+        loadComponent: () => import('./pages/usuarios').then((m) => m.Usuarios),
+      },
+    ],
+  },
+
+  { path: '**', redirectTo: 'login' },
+];

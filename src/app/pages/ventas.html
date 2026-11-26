@@ -1,0 +1,38 @@
+<div class="toolbar">
+  <div class="search">
+    <span class="lead"><app-icon name="search" /></span>
+    <input #q class="input" type="search" placeholder="Buscar producto del almacén"
+           aria-label="Buscar producto del almacén" [value]="busqueda()" (input)="busqueda.set(q.value)">
+  </div>
+  <a class="btn btn-primary" routerLink="/carrito"><app-icon name="cart" /> Ir al carrito</a>
+</div>
+
+<section class="grid" aria-live="polite">
+  @for (p of productos(); track p.id) {
+    <article class="card product">
+      <div class="thumb"><app-icon name="box" /></div>
+      <h3>{{ p.nombre }}</h3>
+      <div class="price-row">
+        <strong class="price">{{ p.precio | currency }}</strong>
+        <span class="stock" [class.out]="p.stock <= 0">Stock: {{ p.stock }}</span>
+      </div>
+      <div class="qty-row">
+        <span>Cantidad</span>
+        <div class="stepper">
+          <button class="step" type="button" aria-label="Disminuir cantidad" [disabled]="p.stock <= 0" (click)="cambiar(p, -1)">
+            <app-icon name="minus" />
+          </button>
+          <output>{{ cantidad(p) }}</output>
+          <button class="step" type="button" aria-label="Aumentar cantidad" [disabled]="p.stock <= 0" (click)="cambiar(p, 1)">
+            <app-icon name="plus" />
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" type="button" [disabled]="p.stock <= 0" (click)="agregar(p)">
+        {{ p.stock <= 0 ? 'Sin stock' : 'Agregar al carrito' }}
+      </button>
+    </article>
+  } @empty {
+    <p class="empty">No se encontraron productos.</p>
+  }
+</section>
