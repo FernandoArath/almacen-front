@@ -1,0 +1,145 @@
+@let p = data.perfil();
+
+<div class="profile-layout">
+  <!-- Tarjeta de la persona -->
+  <aside class="panel profile-card" aria-label="Resumen del usuario">
+    <span class="avatar avatar-lg" aria-hidden="true">{{ iniciales() }}</span>
+    <h2>{{ p.nombre }}</h2>
+    <p class="profile-role">{{ p.cargo }}</p>
+    <span class="badge ok">Activo</span>
+
+    <dl class="meta-list">
+      <div><dt>ID de usuario</dt><dd class="mono">{{ p.id }}</dd></div>
+      <div><dt>Usuario</dt><dd>{{ p.usuario }}</dd></div>
+      <div><dt>Miembro desde</dt><dd>{{ p.desde }}</dd></div>
+    </dl>
+
+    <button class="btn btn-danger-text btn-block" type="button" (click)="cerrarSesion()">
+      <app-icon name="logout" /> Cerrar sesión
+    </button>
+  </aside>
+
+  <div class="profile-main">
+    <!-- Datos personales -->
+    <section class="panel" aria-labelledby="tDatos">
+      <div class="panel-head">
+        <div>
+          <h2 id="tDatos">Datos personales</h2>
+          <p>Actualiza tu nombre y tus datos de contacto</p>
+        </div>
+      </div>
+
+      <form class="panel-body" [formGroup]="formDatos" (ngSubmit)="guardarDatos()" novalidate>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="label" for="nombre">Nombre completo <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="user" /></span>
+              <input class="input has-lead" id="nombre" type="text" formControlName="nombre" autocomplete="name">
+            </div>
+            @if (formDatos.controls.nombre.touched && formDatos.controls.nombre.invalid) {
+              <p class="field-error">Escribe tu nombre (mínimo 3 caracteres).</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="correo">Correo electrónico <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="mail" /></span>
+              <input class="input has-lead" id="correo" type="email" formControlName="correo" autocomplete="email">
+            </div>
+            @if (formDatos.controls.correo.touched && formDatos.controls.correo.invalid) {
+              <p class="field-error">Escribe un correo válido.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="telefono">Teléfono</label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="phone" /></span>
+              <input class="input has-lead" id="telefono" type="tel" formControlName="telefono"
+                     placeholder="55 1234 5678" autocomplete="tel">
+            </div>
+            @if (formDatos.controls.telefono.touched && formDatos.controls.telefono.invalid) {
+              <p class="field-error">Usa solo números (de 8 a 15 dígitos).</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="usuario">Usuario</label>
+            <input class="input" id="usuario" type="text" [value]="p.usuario" readonly>
+          </div>
+
+          <div class="field">
+            <label class="label" for="cargo">Cargo</label>
+            <input class="input" id="cargo" type="text" [value]="p.cargo" readonly>
+          </div>
+          <p class="hint span-2">El usuario y el cargo solo los puede cambiar el administrador.</p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" (click)="restaurar()">Cancelar</button>
+          <button class="btn btn-primary" type="submit"><app-icon name="check" /> Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Contraseña -->
+    <section class="panel" aria-labelledby="tClave">
+      <div class="panel-head">
+        <div>
+          <h2 id="tClave">Cambiar contraseña</h2>
+          <p>Usa una contraseña segura que no uses en otros sitios</p>
+        </div>
+      </div>
+
+      <form class="panel-body" [formGroup]="formClave" (ngSubmit)="cambiarClave()" novalidate>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label class="label" for="actual">Contraseña actual <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="lock" /></span>
+              <input class="input has-lead" id="actual" type="password" formControlName="actual"
+                     autocomplete="current-password">
+            </div>
+            @if (formClave.controls.actual.touched && formClave.controls.actual.invalid) {
+              <p class="field-error">Escribe tu contraseña actual.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="nueva">Contraseña nueva <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="lock" /></span>
+              <input class="input has-lead" id="nueva" type="password" formControlName="nueva"
+                     autocomplete="new-password">
+            </div>
+            @if (formClave.controls.nueva.touched && formClave.controls.nueva.invalid) {
+              <p class="field-error">Debe tener mínimo 8 caracteres.</p>
+            } @else {
+              <p class="hint">Mínimo 8 caracteres.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="label" for="confirmar">Confirmar contraseña <span class="req">*</span></label>
+            <div class="input-wrap">
+              <span class="lead"><app-icon name="lock" /></span>
+              <input class="input has-lead" id="confirmar" type="password" formControlName="confirmar"
+                     autocomplete="new-password">
+            </div>
+            @if (formClave.controls.confirmar.touched && formClave.errors?.['noCoinciden']) {
+              <p class="field-error">Las contraseñas no coinciden.</p>
+            } @else if (formClave.controls.confirmar.touched && formClave.controls.confirmar.invalid) {
+              <p class="field-error">Confirma tu contraseña nueva.</p>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><app-icon name="lock" /> Actualizar contraseña</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

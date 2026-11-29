@@ -4,7 +4,6 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { filter, map, startWith } from 'rxjs';
 
 import { Icon, NombreIcono } from './icon';
-import { ToastService } from './toast.service';
 
 interface OpcionMenu {
   ruta: string;
@@ -21,7 +20,6 @@ interface OpcionMenu {
 export class Shell {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly toast = inject(ToastService);
   private readonly movil = window.matchMedia('(max-width: 900px)');
 
   readonly opciones: OpcionMenu[] = [
@@ -56,11 +54,6 @@ export class Shell {
   alternarMenu(): void {
     if (this.movil.matches) this.abierto.update((v) => !v);
     else this.cerrado.update((v) => !v);
-  }
-
-  perfil(e: Event): void {
-    e.preventDefault();
-    this.toast.mostrar('Perfil: pantalla pendiente (no está en el mockup)');
   }
 
   private leerTitulo(): string {

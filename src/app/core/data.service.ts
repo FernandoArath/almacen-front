@@ -5,6 +5,7 @@ import {
   ItemCarrito,
   LineaCarrito,
   MetodoPago,
+  PerfilUsuario,
   Producto,
   Usuario,
 } from './models';
@@ -78,6 +79,17 @@ const USUARIOS_INICIALES: Usuario[] = [
   { id: 'U-007', nombre: 'Daniela Ruiz Vásquez', cargo: 'Auxiliar de almacén', activo: true },
 ];
 
+// TODO (backend): sustituir por los datos del usuario que inició sesión
+const PERFIL_INICIAL: PerfilUsuario = {
+  id: 'U-001',
+  usuario: 'mhernandez',
+  nombre: 'Marcela Hernández Cruz',
+  cargo: 'Administradora',
+  correo: 'marcela.hernandez@tienda.com',
+  telefono: '55 1234 5678',
+  desde: '12/03/2025',
+};
+
 const COMPRAS_FIJAS: [string, string, string, number][] = [
   ['C-00124', '20/10/2026', '09:12 a. m.', 200],
   ['C-00123', '20/10/2026', '08:47 a. m.', 86.5],
@@ -117,6 +129,7 @@ export class DataService {
   readonly productos = signal<Producto[]>(leer('productos', PRODUCTOS_INICIALES));
   readonly carrito = signal<ItemCarrito[]>(leer('carrito', CARRITO_INICIAL));
   readonly usuarios = signal<Usuario[]>(leer('usuarios', USUARIOS_INICIALES));
+  readonly perfil = signal<PerfilUsuario>(leer('perfil', PERFIL_INICIAL));
   private readonly comprasNuevas = signal<Compra[]>(leer('comprasNuevas', []));
 
   /** Las ventas recién finalizadas aparecen primero. */
@@ -145,6 +158,7 @@ export class DataService {
     effect(() => guardar('productos', this.productos()));
     effect(() => guardar('carrito', this.carrito()));
     effect(() => guardar('usuarios', this.usuarios()));
+    effect(() => guardar('perfil', this.perfil()));
     effect(() => guardar('comprasNuevas', this.comprasNuevas()));
   }
 
@@ -223,5 +237,14 @@ export class DataService {
   alternarUsuario(id: string): Usuario | undefined {
     this.usuarios.update((us) => us.map((u) => (u.id === id ? { ...u, activo: !u.activo } : u)));
     return this.usuarios().find((u) => u.id === id);
+  }
+
+  /* ---------------- Perfil ---------------- */
+
+  actualizarPerfil(cambios: Pick<PerfilUsuario, 'nombre' | 'correo' | 'telefono'>): void {
+    const actual = this.perfil();
+    this.perfil.set({ ...actual, ...cambios });
+    // Si el usuario también aparece en la lista de Usuarios, se mantiene el mismo nombre
+    this.usuarios.update((us) => us.map((u) => (u.id === actual.id ? { ...u, nombre: cambios.nombre } : u)));
   }
 }

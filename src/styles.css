@@ -375,3 +375,21 @@ router-outlet + * { display: block; }
 .link { color: var(--primary); font-weight: 600; }
 .input.ng-invalid.ng-touched, .select.ng-invalid.ng-touched { border-color: var(--danger); }
 .cell-empty { text-align: center; color: var(--muted); padding: 32px; }
+
+/* ---------- Perfil ---------- */
+.profile-layout { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
+.profile-main { display: grid; gap: 22px; min-width: 0; }
+.profile-card { padding: 28px 24px; text-align: center; }
+.avatar-lg { width: 96px; height: 96px; font-size: 34px; margin: 0 auto 16px; }
+.profile-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; overflow-wrap: anywhere; }
+.profile-role { color: var(--muted); margin-bottom: 12px; }
+.meta-list { margin: 22px 0; text-align: left; border-top: 1px solid var(--border-soft); }
+.meta-list div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); font-size: 14.5px; }
+.meta-list dt { color: var(--muted); }
+.meta-list dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.panel-body { padding: 20px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.input[readonly] { background: #f3f5fa; color: var(--muted); cursor: not-allowed; }
+.field-error { color: var(--danger); font-size: 12.5px; margin-top: 6px; }
+@media (max-width: 1000px) { .profile-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .form-actions .btn { width: 100%; } }

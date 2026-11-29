@@ -12,6 +12,7 @@ Front del sistema de ventas de tienda, hecho con **Angular 22** (componentes sta
 | `/carrito` | Resumen de la venta, método de pago, cambio, finalizar |
 | `/compras` | Historial de compras con búsqueda y paginación |
 | `/almacen` | Inventario + modales "Agregar nuevo producto" y "Agregar stock" |
+| `/perfil` | Perfil del usuario: datos personales, cambiar contraseña, cerrar sesión |
 | `/usuarios` | Personal de la tienda (suspender / reactivar) |
 | `/ayuda` | Centro de ayuda con preguntas frecuentes |
 

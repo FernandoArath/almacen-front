@@ -51,6 +51,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/almacen').then((m) => m.Almacen),
       },
       {
+        path: 'perfil',
+        title: 'Perfil',
+        data: { titulo: 'Perfil' },
+        loadComponent: () => import('./pages/perfil').then((m) => m.Perfil),
+      },
+      {
         path: 'usuarios',
         title: 'Usuarios',
         data: { titulo: 'Usuarios' },

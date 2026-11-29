@@ -31,6 +31,17 @@ export interface Usuario {
   activo: boolean;
 }
 
+/** Datos de la persona que tiene la sesión iniciada. */
+export interface PerfilUsuario {
+  id: string;
+  usuario: string;
+  nombre: string;
+  cargo: string;
+  correo: string;
+  telefono: string;
+  desde: string;
+}
+
 export interface Compra {
   id: string;
   fecha: string;
