@@ -26,13 +26,23 @@ export class Usuarios {
       .join('');
   }
 
-  alternar(id: string): void {
-    // TODO (backend): actualizar el estado del usuario en la base de datos.
-    const u = this.data.alternarUsuario(id);
-    if (u) this.toast.mostrar(`${u.nombre} ${u.activo ? 'reactivado' : 'suspendido'}`);
+  async alternar(id: string): Promise<void> {
+    try {
+      const u = await this.data.alternarUsuario(id);
+      if (u) this.toast.mostrar(`${u.nombre} ${u.activo ? 'reactivado' : 'suspendido'}`);
+    } catch {
+      this.toast.mostrar('No fue posible actualizar el usuario');
+    }
   }
 
-  editar(): void {
-    this.toast.mostrar('Editar usuario: formulario pendiente (no está en el mockup)');
+  editar(id: string, nombre: string): void {
+    const nuevo = prompt('Nombre completo del usuario', nombre);
+    if (nuevo === null || !nuevo.trim()) return;
+    this.data
+      .editarUsuario(id, nuevo)
+      .then(() => this.toast.mostrar('Usuario actualizado'))
+      .catch((e: { error?: { error?: string }; message?: string }) =>
+        this.toast.mostrar(e.error?.error || e.message || 'No fue posible actualizar el usuario'),
+      );
   }
 }

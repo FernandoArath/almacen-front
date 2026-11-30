@@ -3,6 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 
 import { Icon } from '../core/icon';
+import { AuthService } from '../core/auth.service';
+import { ToastService } from '../core/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -11,6 +13,8 @@ import { Icon } from '../core/icon';
 })
 export class Login {
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   readonly error = signal(false);
   readonly form = new FormGroup({
@@ -24,8 +28,13 @@ export class Login {
       return;
     }
     this.error.set(false);
-    // TODO (backend): enviar this.form.getRawValue() a tu API con HttpClient
-    // y navegar solo si las credenciales son correctas.
-    this.router.navigateByUrl('/ventas');
+    const { usuario, password } = this.form.getRawValue();
+    this.auth
+      .iniciar(usuario, password)
+      .then(() => this.router.navigateByUrl('/ventas'))
+      .catch((e: { error?: { error?: string } }) => {
+        this.error.set(true);
+        this.toast.mostrar(e.error?.error || 'No fue posible iniciar sesión');
+      });
   }
 }

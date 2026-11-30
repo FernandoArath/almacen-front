@@ -9,6 +9,7 @@ export interface Producto {
   categoria: string;
   codigo?: string;
   costo?: number;
+  imagen?: string;
 }
 
 export interface ItemCarrito {

@@ -15,7 +15,10 @@ export class Recuperar {
   private timer?: ReturnType<typeof setInterval>;
 
   readonly form = new FormGroup({
-    correo: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    correo: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
   });
   readonly error = signal(false);
   readonly enviado = signal(false);
@@ -34,15 +37,13 @@ export class Recuperar {
       return;
     }
     this.error.set(false);
-    // TODO (backend): pedir a tu API que envíe el correo de recuperación.
-    this.enviado.set(true);
-    this.iniciarConteo();
+    this.toast.mostrar(
+      'La recuperación por correo requiere configurar el servicio de correo del servidor',
+    );
   }
 
   reenviar(): void {
-    // TODO (backend): volver a pedir el envío del enlace.
-    this.toast.mostrar('Enlace reenviado');
-    this.iniciarConteo();
+    this.toast.mostrar('Configura el servicio de correo para habilitar esta opción');
   }
 
   private iniciarConteo(): void {

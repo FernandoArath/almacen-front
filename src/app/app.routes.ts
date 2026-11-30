@@ -1,5 +1,14 @@
 import { Routes } from '@angular/router';
 import { Shell } from './core/shell';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './core/auth.service';
+
+const sesionRequerida: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return (await auth.asegurarSesion()) || router.createUrlTree(['/login']);
+};
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -25,6 +34,7 @@ export const routes: Routes = [
   {
     path: '',
     component: Shell,
+    canActivate: [sesionRequerida],
     children: [
       {
         path: 'ventas',

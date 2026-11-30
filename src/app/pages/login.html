@@ -16,8 +16,14 @@
         <label class="label" for="usuario">Usuario</label>
         <div class="input-wrap">
           <span class="lead"><app-icon name="user" /></span>
-          <input class="input has-lead" id="usuario" type="text" formControlName="usuario"
-                 placeholder="Tu usuario" autocomplete="username">
+          <input
+            class="input has-lead"
+            id="usuario"
+            type="text"
+            formControlName="usuario"
+            placeholder="Tu usuario"
+            autocomplete="username"
+          />
         </div>
       </div>
 
@@ -25,13 +31,21 @@
         <label class="label" for="password">Contraseña</label>
         <div class="input-wrap">
           <span class="lead"><app-icon name="lock" /></span>
-          <input class="input has-lead" id="password" type="password" formControlName="password"
-                 placeholder="Tu contraseña" autocomplete="current-password">
+          <input
+            class="input has-lead"
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Tu contraseña"
+            autocomplete="current-password"
+          />
         </div>
       </div>
 
       @if (error()) {
-        <p class="form-error" role="alert">Ingresa tu usuario y contraseña.</p>
+        <p class="form-error" role="alert">
+          No fue posible iniciar sesión. Revisa tus datos y la conexión.
+        </p>
       }
 
       <div class="actions">

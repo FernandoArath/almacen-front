@@ -7,22 +7,45 @@
   <div class="table-scroll">
     <table>
       <thead>
-        <tr><th>ID</th><th>Nombre</th><th>Cargo</th><th>Status</th><th class="right">Acciones</th></tr>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Cargo</th>
+          <th>Status</th>
+          <th class="right">Acciones</th>
+        </tr>
       </thead>
       <tbody>
         @for (u of data.usuarios(); track u.id) {
           <tr>
-            <td class="mono"><strong>{{ u.id }}</strong></td>
-            <td><div class="cell-prod"><span class="avatar">{{ iniciales(u.nombre) }}</span>{{ u.nombre }}</div></td>
+            <td class="mono">
+              <strong>{{ u.id }}</strong>
+            </td>
+            <td>
+              <div class="cell-prod">
+                <span class="avatar">{{ iniciales(u.nombre) }}</span
+                >{{ u.nombre }}
+              </div>
+            </td>
             <td>{{ u.cargo }}</td>
-            <td><span class="badge" [class]="'badge ' + (u.activo ? 'ok' : 'danger')">{{ u.activo ? 'Activo' : 'Suspendido' }}</span></td>
+            <td>
+              <span class="badge" [class]="'badge ' + (u.activo ? 'ok' : 'danger')">{{
+                u.activo ? 'Activo' : 'Suspendido'
+              }}</span>
+            </td>
             <td>
               <div class="row-actions" style="justify-content: flex-end">
-                <button class="btn btn-ghost btn-sm" type="button" (click)="editar()">Editar</button>
+                <button class="btn btn-ghost btn-sm" type="button" (click)="editar(u.id, u.nombre)">
+                  Editar
+                </button>
                 @if (u.activo) {
-                  <button class="btn btn-danger-text btn-sm" type="button" (click)="alternar(u.id)">Suspender</button>
+                  <button class="btn btn-danger-text btn-sm" type="button" (click)="alternar(u.id)">
+                    Suspender
+                  </button>
                 } @else {
-                  <button class="btn btn-outline btn-sm" type="button" (click)="alternar(u.id)">Reactivar</button>
+                  <button class="btn btn-outline btn-sm" type="button" (click)="alternar(u.id)">
+                    Reactivar
+                  </button>
                 }
               </div>
             </td>

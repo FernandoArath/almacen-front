@@ -4,17 +4,17 @@ Front del sistema de ventas de tienda, hecho con **Angular 22** (componentes sta
 
 ## Pantallas
 
-| Ruta | Pantalla |
-|---|---|
-| `/login` | Iniciar sesión |
+| Ruta         | Pantalla                                                                |
+| ------------ | ----------------------------------------------------------------------- |
+| `/login`     | Iniciar sesión                                                          |
 | `/recuperar` | Recuperar contraseña (con estado "Revisa tu correo" y cuenta regresiva) |
-| `/ventas` | Catálogo de productos y agregar al carrito |
-| `/carrito` | Resumen de la venta, método de pago, cambio, finalizar |
-| `/compras` | Historial de compras con búsqueda y paginación |
-| `/almacen` | Inventario + modales "Agregar nuevo producto" y "Agregar stock" |
-| `/perfil` | Perfil del usuario: datos personales, cambiar contraseña, cerrar sesión |
-| `/usuarios` | Personal de la tienda (suspender / reactivar) |
-| `/ayuda` | Centro de ayuda con preguntas frecuentes |
+| `/ventas`    | Catálogo de productos y agregar al carrito                              |
+| `/carrito`   | Resumen de la venta, método de pago, cambio, finalizar                  |
+| `/compras`   | Historial de compras con búsqueda y paginación                          |
+| `/almacen`   | Inventario + modales "Agregar nuevo producto" y "Agregar stock"         |
+| `/perfil`    | Perfil del usuario: datos personales, cambiar contraseña, cerrar sesión |
+| `/usuarios`  | Personal de la tienda (suspender / reactivar)                           |
+| `/ayuda`     | Centro de ayuda con preguntas frecuentes                                |
 
 ## Cómo correrlo
 
@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-Abre http://localhost:4200. En el login escribe cualquier usuario y contraseña.
+Abre http://localhost:4200. El inicio de sesión valida un usuario existente en la base de datos.
 
 Para generar la versión de producción: `npm run build` (queda en `dist/tienda-front/browser`).
 
@@ -44,28 +44,17 @@ src/app/
 src/styles.css             ← estilos globales (los del mockup)
 ```
 
-## Cómo conectar el backend
+## Conexión con el backend
 
-Ahora los datos se guardan en `localStorage` para simular la base de datos. **Todo pasa por `core/data.service.ts`**, así que para conectar tu API solo cambias ese archivo (`provideHttpClient()` ya está activado en `app.config.ts`):
+`npm start` envía `/api` a `http://localhost:8080/Almacen/api` mediante `proxy.conf.json`, que coincide con el contexto en que NetBeans tiene desplegado tu WAR en GlassFish. Si lo despliegas como aplicación raíz en Tomcat, cambia la regla `pathRewrite` de `proxy.conf.json` para que `/api` se reescriba a `/api`. El carrito se conserva en el navegador; los productos, usuarios, compras y ventas vienen de PostgreSQL.
 
-```ts
-private http = inject(HttpClient);
-private api = 'http://localhost:3000/api';
+En producción, `wrangler.jsonc` configura un Worker que reenvía `/api/*` a `https://almacen-7t46.onrender.com`. El navegador sigue llamando al mismo origen de Cloudflare, así que la cookie de sesión funciona sin depender de cookies de terceros. Si cambia el dominio del servicio en Render, actualiza `API_ORIGIN` en ese archivo.
 
-cargarProductos() {
-  this.http.get<Producto[]>(`${this.api}/productos`)
-    .subscribe((lista) => this.productos.set(lista));
-}
+En Render, el servicio `almacen` debe tener acceso a PostgreSQL mediante `DATABASE_URL` (o `DB_URL`, `DB_USER` y `DB_PASSWORD`). El backend ya permite el origen publicado de Cloudflare; configura `CORS_ORIGINS` solo si agregas otros dominios para el front. No publiques credenciales de base de datos en el repositorio.
 
-agregarProducto(p: Omit<Producto, 'id'>) {
-  this.http.post<Producto>(`${this.api}/productos`, p)
-    .subscribe((nuevo) => this.productos.update((l) => [...l, nuevo]));
-}
-```
+La sesión se valida al entrar a las pantallas internas. Los endpoints de datos requieren iniciar sesión. El cambio de contraseña valida la actual. La recuperación por correo sigue deshabilitada hasta configurar un proveedor SMTP; el front ya no muestra un falso éxito.
 
-Busca los comentarios `TODO (backend)` en el código: marcan cada lugar donde hay que enviar o pedir datos (login, recuperar contraseña, finalizar venta, nuevo producto, agregar stock, suspender usuario, subir imagen, solicitar ayuda).
-
-Si tu backend corre en otro puerto y el navegador bloquea las peticiones (CORS), habilita CORS en el backend o usa un proxy: `ng serve --proxy-config proxy.conf.json`.
+Antes de arrancar, ejecuta una vez `db/migration/V1__contacto_perfil.sql` del backend en la base PostgreSQL. Debe estar creada previamente la estructura base de tablas de Almacén.
 
 ## Datos de ejemplo
 

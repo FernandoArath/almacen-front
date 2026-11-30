@@ -28,7 +28,9 @@ export class Carrito {
 
   readonly cambio = computed(() => {
     const r = this.recibido();
-    return this.pago() === 'Efectivo' && r !== null && r >= this.data.total() ? r - this.data.total() : 0;
+    return this.pago() === 'Efectivo' && r !== null && r >= this.data.total()
+      ? r - this.data.total()
+      : 0;
   });
 
   alEscribirRecibido(valor: string): void {
@@ -54,8 +56,14 @@ export class Carrito {
     }
     // TODO (backend): enviar la venta (detalle + total + método de pago) con HttpClient;
     // la base de datos debe descontar el stock.
-    this.data.finalizarVenta(this.pago());
-    this.recibido.set(null);
-    this.toast.mostrar('Venta registrada correctamente');
+    this.data
+      .finalizarVenta(this.pago(), this.recibido())
+      .then(() => {
+        this.recibido.set(null);
+        this.toast.mostrar('Venta registrada correctamente');
+      })
+      .catch((e: { message?: string; error?: { error?: string } }) =>
+        this.toast.mostrar(e.error?.error || e.message || 'No fue posible registrar la venta'),
+      );
   }
 }

@@ -12,14 +12,23 @@
       <form class="auth-card" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
         <div class="badge-icon"><app-icon name="lock" /></div>
         <h2>¿Olvidaste tu contraseña?</h2>
-        <p class="sub">No te preocupes. Escribe el correo con el que te registraste y te enviaremos un enlace para crear una nueva contraseña.</p>
+        <p class="sub">
+          La recuperación por correo estará disponible cuando se configure el servicio de correo del
+          servidor. Puedes volver al inicio de sesión o pedir ayuda al administrador.
+        </p>
 
         <div class="field">
           <label class="label" for="correo">Correo electrónico</label>
           <div class="input-wrap">
             <span class="lead"><app-icon name="mail" /></span>
-            <input class="input has-lead" id="correo" type="email" formControlName="correo"
-                   placeholder="correo@ejemplo.com" autocomplete="email">
+            <input
+              class="input has-lead"
+              id="correo"
+              type="email"
+              formControlName="correo"
+              placeholder="correo@ejemplo.com"
+              autocomplete="email"
+            />
           </div>
           <p class="hint">Debe ser el correo asociado a tu usuario.</p>
         </div>
@@ -29,7 +38,7 @@
         }
 
         <div class="actions">
-          <button class="btn btn-primary btn-block" type="submit">Enviar enlace de recuperación</button>
+          <button class="btn btn-primary btn-block" type="submit">Solicitar recuperación</button>
           <a class="btn btn-outline btn-block" routerLink="/login">Volver a iniciar sesión</a>
         </div>
       </form>
@@ -37,11 +46,22 @@
       <div class="auth-card">
         <div class="badge-icon"><app-icon name="mail" /></div>
         <h2>Revisa tu correo</h2>
-        <p class="sub">Si el correo <strong>{{ form.controls.correo.value }}</strong> está registrado, te enviamos un enlace para restablecer tu contraseña.</p>
-        <p class="sub">El enlace es válido por 30 minutos. Si no lo ves en tu bandeja de entrada, revisa la carpeta de spam.</p>
+        <p class="sub">
+          Si el correo <strong>{{ form.controls.correo.value }}</strong> está registrado, te
+          enviamos un enlace para restablecer tu contraseña.
+        </p>
+        <p class="sub">
+          El enlace es válido por 30 minutos. Si no lo ves en tu bandeja de entrada, revisa la
+          carpeta de spam.
+        </p>
 
         <div class="actions">
-          <button class="btn btn-primary btn-block" type="button" [disabled]="segundos() > 0" (click)="reenviar()">
+          <button
+            class="btn btn-primary btn-block"
+            type="button"
+            [disabled]="segundos() > 0"
+            (click)="reenviar()"
+          >
             Reenviar enlace
           </button>
           <p class="countdown">{{ textoConteo() }}</p>

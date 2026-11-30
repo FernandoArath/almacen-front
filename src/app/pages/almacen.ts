@@ -20,9 +20,8 @@ export class Almacen {
   private readonly fb = inject(NonNullableFormBuilder);
 
   readonly estado = estadoProducto;
-  readonly categorias = ['Abarrotes', 'Bebidas', 'Botanas', 'Higiene', 'Lácteos', 'Panadería', 'Otros'];
-  // TODO (backend): cargar los proveedores desde tu base de datos
-  readonly proveedores = ['Proveedor 1', 'Proveedor 2', 'Proveedor 3'];
+  readonly categorias = computed(() => this.data.categorias().map((c) => c.nombre));
+  readonly proveedores = computed(() => this.data.proveedores().map((p) => p.nombre));
 
   readonly busqueda = signal('');
   readonly totalProductos = computed(() => this.data.productos().length);
@@ -55,7 +54,9 @@ export class Almacen {
     costoPieza: this.fb.control<number | null>(null, Validators.min(0)),
     proveedor: [''],
   });
-  private readonly cantidadValor = toSignal(this.formStock.controls.cantidad.valueChanges, { initialValue: 1 });
+  private readonly cantidadValor = toSignal(this.formStock.controls.cantidad.valueChanges, {
+    initialValue: 1,
+  });
   private readonly cantidadInput = viewChild<ElementRef<HTMLInputElement>>('cantidadInput');
 
   /** Cantidad válida para el cálculo "stock actual + cantidad = stock nuevo". */
@@ -65,7 +66,15 @@ export class Almacen {
   /* ---------- Acciones ---------- */
 
   abrirNuevo(): void {
-    this.formProducto.reset();
+    this.formProducto.reset({
+      nombre: '',
+      codigo: '',
+      categoria: '',
+      precio: null,
+      costo: null,
+      stockInicial: null,
+      minimo: 5,
+    });
     this.limpiarImagen();
     this.modalProducto.set(true);
     setTimeout(() => this.nombreInput()?.nativeElement.focus());
@@ -85,30 +94,35 @@ export class Almacen {
       this.limpiarImagen(input);
       return;
     }
-    // TODO (backend): subir el archivo a tu servidor (FormData) junto con el producto.
-    this.limpiarImagen();
-    this.imagen.set(URL.createObjectURL(archivo));
+    const reader = new FileReader();
+    reader.onload = () => this.imagen.set(String(reader.result));
+    reader.onerror = () => this.toast.mostrar('No se pudo leer la imagen');
+    reader.readAsDataURL(archivo);
   }
 
-  guardarProducto(): void {
+  async guardarProducto(): Promise<void> {
     if (this.formProducto.invalid) {
       this.formProducto.markAllAsTouched();
       this.toast.mostrar('Completa los campos obligatorios');
       return;
     }
     const v = this.formProducto.getRawValue();
-    // TODO (backend): POST del producto con HttpClient (dentro de DataService).
-    this.data.agregarProducto({
-      nombre: v.nombre.trim(),
-      codigo: v.codigo.trim(),
-      categoria: v.categoria,
-      precio: v.precio ?? 0,
-      costo: v.costo ?? 0,
-      stock: v.stockInicial ?? 0,
-      minimo: v.minimo ?? 0,
-    });
-    this.modalProducto.set(false);
-    this.toast.mostrar('Producto guardado');
+    try {
+      await this.data.agregarProducto({
+        nombre: v.nombre.trim(),
+        codigo: v.codigo.trim(),
+        categoria: v.categoria,
+        precio: v.precio ?? 0,
+        costo: v.costo ?? 0,
+        stock: v.stockInicial ?? 0,
+        minimo: v.minimo ?? 0,
+        imagen: this.imagen() ?? undefined,
+      });
+      this.modalProducto.set(false);
+      this.toast.mostrar('Producto guardado');
+    } catch {
+      this.toast.mostrar('No fue posible guardar el producto. Revisa la categoría y la conexión.');
+    }
   }
 
   abrirStock(p: Producto): void {
@@ -118,17 +132,25 @@ export class Almacen {
     setTimeout(() => this.cantidadInput()?.nativeElement.select());
   }
 
-  confirmarStock(): void {
+  async confirmarStock(): Promise<void> {
     const p = this.productoStock();
     if (!p || this.formStock.invalid) {
       this.formStock.markAllAsTouched();
       return;
     }
     const cantidad = this.cantidadCalc();
-    // TODO (backend): registrar la entrada (cantidad, costo, proveedor) y actualizar el stock.
-    this.data.agregarStock(p.id, cantidad);
-    this.modalStock.set(false);
-    this.toast.mostrar(`Stock actualizado: ${p.nombre} (+${cantidad})`);
+    try {
+      await this.data.agregarStock(
+        p.id,
+        cantidad,
+        this.formStock.controls.costoPieza.value,
+        this.formStock.controls.proveedor.value,
+      );
+      this.modalStock.set(false);
+      this.toast.mostrar(`Stock actualizado: ${p.nombre} (+${cantidad})`);
+    } catch {
+      this.toast.mostrar('No fue posible registrar la entrada de stock');
+    }
   }
 
   cerrarTodo(): void {
@@ -142,8 +164,6 @@ export class Almacen {
   }
 
   private limpiarImagen(input?: HTMLInputElement): void {
-    const actual = this.imagen();
-    if (actual) URL.revokeObjectURL(actual);
     this.imagen.set(null);
     if (input) input.value = '';
   }

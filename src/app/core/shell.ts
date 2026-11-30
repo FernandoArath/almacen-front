@@ -1,9 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { Icon, NombreIcono } from './icon';
+import { DataService } from './data.service';
 
 interface OpcionMenu {
   ruta: string;
@@ -45,9 +53,13 @@ export class Shell {
   );
 
   constructor() {
+    inject(DataService).cargar();
     // En móvil, al navegar se cierra el cajón
     this.router.events
-      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.abierto.set(false));
   }
 
